@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四国ツーリング 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1117;--sf:#161b22;--cd:#1c2230;--ac:#3dd68c;--a2:#58a6ff;--wm:#f0a04b;--rd:#f85149;--pp:#bc8cff;--mt:#8b949e;--tx:#e6edf3;--bd:#30363d;--kase:#f0a04b;--kedai:#58a6ff;--yutaro:#bc8cff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:'Noto Sans JP',sans-serif;font-size:14px;line-height:1.7;padding-bottom:80px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.overlay.off{display:none}
+.modal{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:24px 20px;width:100%;max-width:380px;max-height:90vh;overflow-y:auto}
+.modal h2{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;margin-bottom:4px;text-align:center}
+.modal-sub{font-size:12px;color:var(--mt);text-align:center;margin-bottom:18px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:10px;color:var(--mt);letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%;background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:9px 11px;color:var(--tx);font-size:13px;font-family:inherit;outline:none}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--ac)}
+.field textarea{min-height:60px;resize:vertical}
+.field select{cursor:pointer}
+.presets{display:flex;gap:6px;margin-top:6px}
+.preset-btn{flex:1;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--cd);color:var(--mt);font-size:12px;cursor:pointer;font-family:inherit;transition:.1s}
+.preset-btn.on{border-color:var(--ac);color:var(--ac);background:rgba(61,214,140,.08)}
+.btn-row{display:flex;gap:8px;margin-top:14px}
+.btn-primary{flex:1;padding:11px;border-radius:10px;border:none;background:var(--ac);color:#0d1117;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.btn-secondary{flex:1;padding:11px;border-radius:10px;border:1px solid var(--bd);background:none;color:var(--mt);font-size:13px;cursor:pointer;font-family:inherit}
+.btn-danger{padding:11px 14px;border-radius:10px;border:none;background:rgba(248,81,73,.12);color:var(--rd);font-size:13px;cursor:pointer;font-family:inherit}
+.search-results{display:flex;flex-direction:column;gap:5px;margin-top:8px;max-height:200px;overflow-y:auto}
+.search-result-item{padding:9px 11px;background:var(--cd);border:1px solid var(--bd);border-radius:8px;cursor:pointer;font-size:12px;transition:.1s}
+.search-result-item:hover,.search-result-item.sel{border-color:var(--ac);background:rgba(61,214,140,.05)}
+.search-result-item .rname{font-weight:600;color:var(--tx)}
+.search-result-item .raddr{color:var(--mt);font-size:11px;margin-top:1px}
+.mbtns{display:flex;flex-direction:column;gap:8px}
+.mbtn{padding:13px;border-radius:12px;border:2px solid var(--bd);background:var(--cd);color:var(--tx);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:.1s}
+.mbtn[data-who="かせ"]{border-color:var(--kase);color:var(--kase)}
+.mbtn[data-who="けーだい"]{border-color:var(--kedai);color:var(--kedai)}
+.mbtn[data-who="ゆうたろう"]{border-color:var(--yutaro);color:var(--yutaro)}
+.hero{background:linear-gradient(155deg,#0d1117 0%,#0a1f35 50%,#081a1a 100%);padding:32px 20px 22px;border-bottom:1px solid var(--bd);text-align:center}
+.hero-lbl{font-size:10px;letter-spacing:3px;color:var(--ac);text-transform:uppercase;margin-bottom:7px}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(38px,9vw,56px);letter-spacing:4px;line-height:1;margin-bottom:4px}
+.hero-sub{color:var(--mt);font-size:12px;margin-bottom:16px}
+.mpills{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+.mpill{display:flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:700;border:1px solid}
+.mpill[data-who="かせ"]{color:var(--kase);border-color:rgba(240,160,75,.3);background:rgba(240,160,75,.08)}
+.mpill[data-who="けーだい"]{color:var(--kedai);border-color:rgba(88,166,255,.3);background:rgba(88,166,255,.08)}
+.mpill[data-who="ゆうたろう"]{color:var(--yutaro);border-color:rgba(188,140,255,.3);background:rgba(188,140,255,.08)}
+.mpill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.you-badge{font-size:9px;background:currentColor;color:var(--bg);border-radius:4px;padding:1px 4px;margin-left:2px;font-weight:700}
+.ubar{display:flex;align-items:center;justify-content:space-between;padding:9px 15px;background:var(--sf);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:99}
+.ubar-l{display:flex;align-items:center;gap:7px;font-size:13px}
+.udot{width:10px;height:10px;border-radius:50%;background:var(--bd)}
+.sm-btn{font-size:11px;color:var(--mt);background:none;border:1px solid var(--bd);border-radius:6px;padding:3px 8px;cursor:pointer;font-family:inherit}
+.tabbar{display:flex;border-bottom:1px solid var(--bd);background:var(--sf);position:sticky;top:41px;z-index:98}
+.tab{flex:1;text-align:center;padding:11px 4px;font-size:13px;font-weight:500;color:var(--mt);cursor:pointer;border-bottom:2px solid transparent;transition:.15s;-webkit-tap-highlight-color:transparent;user-select:none}
+.tab.on{color:var(--ac);border-bottom-color:var(--ac)}
+.tcon{display:none}
+.tcon.on{display:block}
+.dep-card{margin:14px 16px 0;background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:13px 15px}
+.dep-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dep-card-title{font-size:11px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:1px}
+.icon-btn{display:flex;align-items:center;gap:4px;font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--bd);background:none;color:var(--mt);cursor:pointer;font-family:inherit}
+.icon-btn:hover{border-color:var(--ac);color:var(--ac)}
+.dep-rows{display:flex;flex-direction:column;gap:6px}
+.dep-row{display:flex;align-items:center;gap:9px;font-size:13px}
+.dep-row .dot2{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dep-row .time{font-weight:700;min-width:44px;font-size:12px;color:var(--ac)}
+.spots-hdr{padding:16px 16px 8px;font-size:11px;letter-spacing:2px;color:var(--mt);text-transform:uppercase}
+.spots-list{display:flex;flex-direction:column;gap:5px;padding:0 16px}
+.spot-row{display:flex;align-items:center;gap:9px;padding:8px 12px;background:var(--cd);border:1px solid var(--bd);border-radius:8px}
+.spot-num{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--ac);min-width:20px;text-align:center}
+.spot-name{font-size:13px;font-weight:500;flex:1}
+.spot-day{font-size:10px;color:var(--mt)}
+.map-link{display:inline-flex;align-items:center;font-size:11px;color:var(--a2);text-decoration:none;padding:2px 7px;border:1px solid rgba(88,166,255,.25);border-radius:5px;background:rgba(88,166,255,.06);white-space:nowrap;flex-shrink:0}
+.days{padding:12px 16px;display:flex;flex-direction:column;gap:11px}
+.dc{background:var(--cd);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;-webkit-tap-highlight-color:transparent;gap:10px}
+.dh .dm{flex:1}
+.dnum{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:2px;display:block}
+.dtitle{font-size:15px;font-weight:700;line-height:1.3}
+.ddate{font-size:11px;color:var(--mt);margin-top:1px}
+.db{display:none;padding:0 16px 16px}
+.dc.open .db{display:block}
+.dc.open .chev{transform:rotate(180deg)}
+.abar{height:3px;margin:0 16px 12px}
+.d1 .dnum,.d1 .abar{color:var(--wm);background:linear-gradient(90deg,var(--wm),transparent)}
+.d2 .dnum,.d2 .abar{color:var(--ac);background:linear-gradient(90deg,var(--ac),transparent)}
+.d3 .dnum,.d3 .abar{color:var(--a2);background:linear-gradient(90deg,var(--a2),transparent)}
+.d4 .dnum,.d4 .abar{color:var(--pp);background:linear-gradient(90deg,var(--pp),transparent)}
+.route-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:8px;border-radius:8px;border:1px solid rgba(88,166,255,.25);background:rgba(88,166,255,.05);color:var(--a2);font-size:12px;text-decoration:none;font-weight:500;margin-bottom:12px}
+.tl{position:relative}
+.tl::before{content:'';position:absolute;left:7px;top:6px;bottom:0;width:1px;background:var(--bd)}
+.tli{display:flex;gap:11px;margin-bottom:10px;position:relative}
+.tld{width:15px;height:15px;border-radius:50%;border:2px solid var(--bd);background:var(--cd);flex-shrink:0;margin-top:3px;position:relative;z-index:1}
+.tli.hl .tld{background:var(--ac);border-color:var(--ac);box-shadow:0 0 7px rgba(61,214,140,.35)}
+.tli.sl .tld{background:var(--a2);border-color:var(--a2)}
+.tli.wn .tld{background:var(--wm);border-color:var(--wm)}
+.tlt{font-size:11px;color:var(--ac);font-weight:600;min-width:36px;flex-shrink:0}
+.tlc{flex:1;min-width:0}
+.tlm{font-size:14px;font-weight:600}
+.tls{font-size:11px;color:var(--mt);margin-top:1px;line-height:1.5}
+.tl-actions{display:flex;gap:5px;margin-top:4px;align-items:center}
+.tlmap{display:inline-flex;align-items:center;gap:2px;font-size:10px;color:var(--a2);text-decoration:none;padding:2px 6px;border:1px solid rgba(88,166,255,.25);border-radius:4px;background:rgba(88,166,255,.06)}
+.edit-stop-btn{display:inline-flex;align-items:center;font-size:10px;color:var(--mt);border:1px solid var(--bd);border-radius:4px;padding:2px 6px;background:none;cursor:pointer;font-family:inherit}
+.edit-stop-btn:hover{border-color:var(--ac);color:var(--ac)}
+.add-stop-btn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:8px;border-radius:8px;border:1px dashed var(--bd);background:none;color:var(--mt);font-size:12px;cursor:pointer;font-family:inherit;margin-top:8px}
+.add-stop-btn:hover{border-color:var(--ac);color:var(--ac)}
+.dnote{background:rgba(61,214,140,.05);border:1px solid rgba(61,214,140,.15);border-radius:8px;padding:9px 11px;margin-top:10px;font-size:12px;color:var(--mt)}
+.dnote strong{color:var(--ac)}
+.alert-note{background:rgba(240,160,75,.07);border:1px solid rgba(240,160,75,.2);border-radius:8px;padding:9px 11px;margin-top:10px;font-size:12px;color:var(--wm)}
+.nsec{margin-top:12px;border-top:1px solid var(--bd);padding-top:11px}
+.nlbl{font-size:11px;color:var(--mt);margin-bottom:7px}
+.nlist{display:flex;flex-direction:column;gap:5px;margin-bottom:7px}
+.nrow{display:flex;align-items:flex-start;gap:5px;font-size:12px}
+.nwho{font-weight:700;font-size:10px;padding:1px 6px;border-radius:4px;flex-shrink:0;margin-top:2px}
+.nwho[data-who="かせ"]{background:rgba(240,160,75,.15);color:var(--kase)}
+.nwho[data-who="けーだい"]{background:rgba(88,166,255,.15);color:var(--kedai)}
+.nwho[data-who="ゆうたろう"]{background:rgba(188,140,255,.15);color:var(--yutaro)}
+.ntxt{color:var(--tx);line-height:1.5;flex:1}
+.ndel{background:none;border:none;color:var(--mt);cursor:pointer;font-size:12px;padding:0 2px}
+.ninrow{display:flex;gap:5px}
+.nin{flex:1;background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:7px 10px;color:var(--tx);font-size:13px;font-family:inherit;outline:none}
+.nin:focus{border-color:var(--ac)}
+.nadd{background:var(--ac);border:none;border-radius:8px;padding:7px 13px;color:#0d1117;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
+.caut{padding:12px 16px 0}
+.caut-title{font-size:11px;letter-spacing:2px;color:var(--mt);text-transform:uppercase;margin-bottom:9px}
+.caut-list{display:flex;flex-direction:column;gap:5px}
+.caut-item{display:flex;gap:7px;align-items:flex-start;padding:8px 11px;background:var(--cd);border-radius:8px;border-left:3px solid var(--wm);font-size:12px}
+.prog-wrap{padding:13px 15px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:7px}
+.prog-lbl{font-size:11px;color:var(--mt)}
+.prog-num{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--ac);letter-spacing:1px}
+.barbg{background:var(--cd);border-radius:99px;height:5px;overflow:hidden}
+.barfill{height:100%;background:linear-gradient(90deg,var(--ac),var(--a2));border-radius:99px;transition:width .4s}
+.mbars{display:flex;gap:5px;margin-top:9px}
+.mbar-w{flex:1}
+.mbar-l{font-size:10px;font-weight:700;margin-bottom:3px}
+.mbar-l[data-who="かせ"]{color:var(--kase)}
+.mbar-l[data-who="けーだい"]{color:var(--kedai)}
+.mbar-l[data-who="ゆうたろう"]{color:var(--yutaro)}
+.mbar{height:3px;border-radius:99px;background:var(--cd)}
+.mbar-f{height:100%;border-radius:99px;transition:width .4s}
+.mbar-f[data-who="かせ"]{background:var(--kase)}
+.mbar-f[data-who="けーだい"]{background:var(--kedai)}
+.mbar-f[data-who="ゆうたろう"]{background:var(--yutaro)}
+.sec{margin:16px 16px 0}
+.seh{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.sel2{display:flex;align-items:center;gap:7px}
+.stitle{font-size:13px;font-weight:700}
+.sbadge{font-size:10px;padding:1px 7px;border-radius:20px;font-weight:600}
+.sb-buy{background:rgba(88,166,255,.12);color:var(--a2);border:1px solid rgba(88,166,255,.25)}
+.sb-have{background:rgba(61,214,140,.12);color:var(--ac);border:1px solid rgba(61,214,140,.25)}
+.ser2{display:flex;align-items:center;gap:7px}
+.scnt{font-size:11px;color:var(--mt)}
+.chev{color:var(--mt);font-size:13px;transition:transform .2s;flex-shrink:0}
+.sec.coll .chev{transform:rotate(-90deg)}
+.sitems{display:flex;flex-direction:column;gap:5px}
+.sec.coll .sitems{display:none}
+.item{display:flex;align-items:flex-start;gap:9px;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;transition:border-color .15s}
+.item.ck{border-color:rgba(61,214,140,.22);background:rgba(61,214,140,.03)}
+.item.ck .iname{text-decoration:line-through;color:var(--mt)}
+.cbox{width:20px;height:20px;border-radius:6px;border:2px solid var(--bd);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;background:var(--sf);transition:.15s;cursor:pointer}
+.item.ck .cbox{background:var(--ac);border-color:var(--ac)}
+.cmark{display:none;color:#0d1117;font-size:12px;font-weight:900}
+.item.ck .cmark{display:block}
+.ibody{flex:1;min-width:0}
+.itop{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.iname{font-size:14px;font-weight:500}
+.tag{font-size:9px;padding:1px 5px;border-radius:4px;font-weight:700;flex-shrink:0}
+.tm{background:rgba(248,81,73,.12);color:var(--rd)}
+.to{background:rgba(240,160,75,.12);color:var(--wm)}
+.th{background:rgba(61,214,140,.12);color:var(--ac)}
+.isub{font-size:11px;color:var(--mt);margin-top:1px;line-height:1.5}
+.ilinks{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.blink{display:inline-flex;align-items:center;gap:2px;font-size:11px;color:var(--a2);text-decoration:none;padding:2px 7px;border:1px solid rgba(88,166,255,.25);border-radius:5px;background:rgba(88,166,255,.06)}
+.cdots{display:flex;gap:3px;margin-top:5px}
+.cd{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;border:1px solid transparent;opacity:.22;transition:.2s}
+.cd.on{opacity:1}
+.cd[data-who="かせ"]{background:rgba(240,160,75,.15);color:var(--kase);border-color:rgba(240,160,75,.4)}
+.cd[data-who="けーだい"]{background:rgba(88,166,255,.15);color:var(--kedai);border-color:rgba(88,166,255,.4)}
+.cd[data-who="ゆうたろう"]{background:rgba(188,140,255,.15);color:var(--yutaro);border-color:rgba(188,140,255,.4)}
+.add-item-btn{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:8px;border-radius:8px;border:1px dashed var(--bd);background:none;color:var(--mt);font-size:12px;cursor:pointer;font-family:inherit;margin-top:7px}
+.add-item-btn:hover{border-color:var(--a2);color:var(--a2)}
+.sdiv{height:1px;background:var(--bd);margin:18px 0 0}
+.fn{margin:18px 16px 0;background:rgba(240,160,75,.07);border:1px solid rgba(240,160,75,.2);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--mt)}
+.fn strong{color:var(--wm)}
+.time-est{font-size:11px;color:var(--mt);margin-top:6px;padding:8px 10px;background:var(--cd);border-radius:8px;line-height:1.6}
+.time-est .te-val{color:var(--ac);font-weight:700}
+.spin{display:inline-block;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{text-align:center;padding:22px 16px 0;color:var(--mt);font-size:11px}
+</style>
+</head>
+<body>
+
+<!-- WHO MODAL -->
+<div class="overlay" id="whoModal">
+  <div class="modal">
+    <h2>だれで見る？</h2>
+    <div class="modal-sub">名前を選ぶとチェックやメモが保存されます</div>
+    <div class="mbtns">
+      <button class="mbtn" data-who="かせ" onclick="setUser('かせ')">🏍️ かせ</button>
+      <button class="mbtn" data-who="けーだい" onclick="setUser('けーだい')">🏍️ けーだい</button>
+      <button class="mbtn" data-who="ゆうたろう" onclick="setUser('ゆうたろう')">🏍️ ゆうたろう</button>
+    </div>
+  </div>
+</div>
+
+<!-- DEPARTURE MODAL -->
+<div class="overlay off" id="depModal">
+  <div class="modal">
+    <h2>出発地の設定</h2>
+    <div class="modal-sub" id="depModalSub"></div>
+    <div class="field">
+      <label>出発地を検索</label>
+      <div style="display:flex;gap:6px">
+        <input id="depSearch" placeholder="例: 静岡市、所沢市、渋谷区…" style="flex:1">
+        <button class="btn-primary" style="flex:none;padding:9px 12px" onclick="searchDep()">検索</button>
+      </div>
+      <div class="presets">
+        <button class="preset-btn" onclick="quickDep('静岡市',34.9756,138.3828)">静岡</button>
+        <button class="preset-btn" onclick="quickDep('埼玉県',35.8569,139.6489)">埼玉</button>
+        <button class="preset-btn" onclick="quickDep('東京都',35.6895,139.6917)">東京</button>
+        <button class="preset-btn" onclick="quickDep('大阪市',34.6937,135.5022)">大阪</button>
+      </div>
+      <div class="search-results" id="depResults"></div>
+    </div>
+    <div class="field">
+      <label>出発地名</label>
+      <input id="depLocName" placeholder="例: 静岡市">
+    </div>
+    <div class="field">
+      <label>出発時刻（自動計算されます）</label>
+      <input id="depTime" type="time">
+      <div class="time-est" id="depTimeEst" style="display:none"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="closeModal('depModal')">キャンセル</button>
+      <button class="btn-primary" onclick="saveDep()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- STOP EDIT MODAL -->
+<div class="overlay off" id="stopModal">
+  <div class="modal">
+    <h2 id="stopModalTitle">スポットを編集</h2>
+    <div class="field"><label>時刻</label><input id="sTime" type="time"></div>
+    <div class="field"><label>絵文字</label><input id="sEmoji" placeholder="例: 📸 🍜 ⛺ (任意)"></div>
+    <div class="field"><label>名前</label><input id="sName" placeholder="スポット名"></div>
+    <div class="field"><label>メモ・説明</label><textarea id="sNote"></textarea></div>
+    <div class="field">
+      <label>地名（Googleマップリンク用）</label>
+      <input id="sMapQ" placeholder="例: うどんバカ一代 高松市">
+    </div>
+    <div class="field"><label>タイプ（色）</label>
+      <select id="sType">
+        <option value="">普通</option>
+        <option value="hl">🟢 ハイライト（緑）</option>
+        <option value="sl">🔵 宿泊・キャンプ（青）</option>
+        <option value="wn">🟡 注意・早起き（黄）</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn-danger" id="stopDelBtn" onclick="deleteStop()">削除</button>
+      <button class="btn-secondary" onclick="closeModal('stopModal')">キャンセル</button>
+      <button class="btn-primary" onclick="saveStop()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAY EDIT MODAL -->
+<div class="overlay off" id="dayModal">
+  <div class="modal">
+    <h2>日程タイトル編集</h2>
+    <div class="field"><label>タイトル</label><input id="dayTitle"></div>
+    <div class="field"><label>日付・サブタイトル</label><input id="dayDate"></div>
+    <div class="field"><label>注記（下部に表示）</label><textarea id="dayNote"></textarea></div>
+    <div class="field"><label>注記タイプ</label>
+      <select id="dayNoteType">
+        <option value="info">ℹ️ 情報（緑）</option>
+        <option value="warn">⚠️ 注意（黄）</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="closeModal('dayModal')">キャンセル</button>
+      <button class="btn-primary" onclick="saveDay()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- PACKING ITEM MODAL -->
+<div class="overlay off" id="itemModal">
+  <div class="modal">
+    <h2 id="itemModalTitle">アイテムを追加</h2>
+    <div class="field"><label>アイテム名</label><input id="iName" placeholder="例: 防水グローブ"></div>
+    <div class="field"><label>メモ・説明（任意）</label><input id="iSub" placeholder="例: 防水で蒸れにくいタイプ"></div>
+    <div class="field"><label>状態</label>
+      <select id="iStatus" onchange="onStatusChange()">
+        <option value="have">✅ 既に持っている</option>
+        <option value="buy">🛒 まだ持っていない（購入リスト）</option>
+      </select>
+    </div>
+    <div class="field" id="iTagField"><label>優先度</label>
+      <select id="iTag">
+        <option value="must">🔴 必須</option>
+        <option value="opt">🟡 あると安心</option>
+      </select>
+    </div>
+    <div class="field" id="iAmazonField" style="display:none">
+      <label>Amazon検索キーワード（自動補完）</label>
+      <input id="iAmazonQ" placeholder="例: バイク 防水グローブ">
+      <div style="margin-top:6px;font-size:11px;color:var(--mt)">保存後にAmazon検索リンクが自動生成されます</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-danger" id="itemDelBtn" style="display:none" onclick="deleteItem()">削除</button>
+      <button class="btn-secondary" onclick="closeModal('itemModal')">キャンセル</button>
+      <button class="btn-primary" onclick="saveItem()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-lbl">Touring Plan 2026</div>
+  <h1>四国3泊4日</h1>
+  <div class="hero-sub">5/3(日) 〜 5/6(水)　出発/帰着: 和光市周辺</div>
+  <div class="mpills">
+    <div class="mpill" data-who="かせ" id="pill-かせ"><div class="dot"></div>かせ</div>
+    <div class="mpill" data-who="けーだい" id="pill-けーだい"><div class="dot"></div>けーだい</div>
+    <div class="mpill" data-who="ゆうたろう" id="pill-ゆうたろう"><div class="dot"></div>ゆうたろう</div>
+  </div>
+</div>
+
+<!-- USER BAR -->
+<div class="ubar">
+  <div class="ubar-l"><div class="udot" id="udot"></div><span id="unlabel">名前を選んでください</span></div>
+  <div style="display:flex;gap:6px">
+    <button class="sm-btn" onclick="exportData()">📤 共有</button>
+    <button class="sm-btn" onclick="document.getElementById('whoModal').classList.remove('off')">変更</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabbar">
+  <div class="tab on" onclick="showTab(event,'plan')">📋 日程表</div>
+  <div class="tab" onclick="showTab(event,'pack')">🎒 持ち物</div>
+</div>
+
+<!-- PLAN TAB -->
+<div class="tcon on" id="tab-plan">
+  <div class="dep-card">
+    <div class="dep-card-top">
+      <div class="dep-card-title">⚡ 自分の出発プラン</div>
+      <button class="icon-btn" onclick="openDepModal()">✏️ 編集</button>
+    </div>
+    <div class="dep-rows" id="depRows"><div style="font-size:12px;color:var(--mt)">名前を選ぶと表示されます</div></div>
+  </div>
+
+  <div class="spots-hdr">行きたい場所 — 全8か所</div>
+  <div class="spots-list" id="spotsList"></div>
+
+  <div class="days" id="daysContainer"></div>
+
+  <div class="caut">
+    <div class="caut-title">注意事項</div>
+    <div class="caut-list">
+      <div class="caut-item"><span>⚠️</span>GWのにこ淵は混雑しやすい。早めに通過する</div>
+      <div class="caut-item"><span>🛣️</span>山道区間はナビ時間より押しやすい</div>
+      <div class="caut-item"><span>🌥️</span>UFOライン・カルストは天候で見え方が大きく変わる</div>
+      <div class="caut-item"><span>😴</span>3日目は長距離。眠気対策最優先</div>
+      <div class="caut-item"><span>⛽</span>山間部は給油ポイントが少ない</div>
+      <div class="caut-item"><span>💴</span>にこ淵・四万十周辺は現金が必要な場面あり</div>
+    </div>
+  </div>
+  <footer style="padding-bottom:0">四国ツーリング 2026 · 3泊4日</footer>
+  <div style="height:18px"></div>
+</div>
+
+<!-- PACK TAB -->
+<div class="tcon" id="tab-pack">
+  <div class="prog-wrap">
+    <div class="prog-top"><span class="prog-lbl">自分の準備完了</span><span class="prog-num" id="pnum">0/0</span></div>
+    <div class="barbg"><div class="barfill" id="pbar" style="width:0%"></div></div>
+    <div class="mbars">
+      <div class="mbar-w"><div class="mbar-l" data-who="かせ">かせ</div><div class="mbar"><div class="mbar-f" data-who="かせ" id="mb-かせ" style="width:0%"></div></div></div>
+      <div class="mbar-w"><div class="mbar-l" data-who="けーだい">けーだい</div><div class="mbar"><div class="mbar-f" data-who="けーだい" id="mb-けーだい" style="width:0%"></div></div></div>
+      <div class="mbar-w"><div class="mbar-l" data-who="ゆうたろう">ゆうたろう</div><div class="mbar"><div class="mbar-f" data-who="ゆうたろう" id="mb-ゆうたろう" style="width:0%"></div></div></div>
+    </div>
+  </div>
+  <div id="packContainer"></div>
+  <div class="fn"><strong>⚠️ ディーラー点検待ち：</strong>右ウインカー・右ライトは点検結果を聞いてから購入判断する。</div>
+  <footer>四国ツーリング 2026 · 持ち物チェックリスト</footer>
+  <div style="height:18px"></div>
+</div>
+
+<script>
+'use strict';
+// ============================================================
+// CONSTANTS & DEFAULTS
+// ============================================================
+const MEM = ['かせ','けーだい','ゆうたろう'];
+const COL = {かせ:'#f0a04b',けーだい:'#58a6ff',ゆうたろう:'#bc8cff'};
+const TAKAMATSU = {lat:34.3401,lng:134.0434};
+
+const DEP_DEF = {
+  かせ:      {loc:'和光市周辺',lat:35.7899,lng:139.6111,time:'04:30'},
+  けーだい:  {loc:'和光市周辺',lat:35.7899,lng:139.6111,time:'04:30'},
+  ゆうたろう:{loc:'和光市周辺',lat:35.7899,lng:139.6111,time:'04:30'}
+};
+
+// Default schedule (shared)
+const SCHED_DEF = {
+  days:[
+    {
+id:'day1',num:'DAY 01',title:'和光 → SA休憩しながら四国入り → 三豊泊',date:'5月3日（日）GW初日',cls:'d1',
+     stops:[
+       {id:'s1a',time:'',name:'',note:'',emoji:'',type:'wn',mapQ:'',personal:true},
+       {id:'s1b',time:'06:30',name:'足柄SA',note:'休憩①。セルフ給油候補・朝食・トイレ。',emoji:'⛽',type:'',mapQ:'足柄サービスエリア 下り'},
+       {id:'s1c',time:'08:30',name:'浜松SA',note:'休憩②。セルフ給油候補。ここで2回目の燃料確認。',emoji:'⛽',type:'',mapQ:'浜松サービスエリア 下り'},
+       {id:'s1d',time:'10:30',name:'刈谷PA',note:'休憩③。セルフ給油候補。渋滞時の調整点にも使いやすい。',emoji:'⛽',type:'',mapQ:'刈谷パーキングエリア 下り'},
+       {id:'s1e',time:'12:30',name:'宝塚北SA',note:'休憩④。セルフ給油候補。長距離後半の回復ポイント。',emoji:'⛽',type:'',mapQ:'宝塚北サービスエリア 下り'},
+       {id:'s1f',time:'14:30',name:'淡路SA',note:'休憩⑤。セルフ給油候補。四国突入前の最終調整。',emoji:'⛽',type:'',mapQ:'淡路サービスエリア 下り'},
+       {id:'s1g',time:'16:30',name:'うどんバカ一代',note:'到着が遅れたら夕食枠でもOK。',emoji:'🍜',type:'hl',mapQ:'うどんバカ一代 高松市'},
+       {id:'s1h',time:'18:00',name:'宿チェックイン（三豊市詫間町）',note:'荷物整理・風呂・翌日の山岳区間に備えて早めに休む。',emoji:'🏠',type:'sl',mapQ:'香川県三豊市詫間町松崎'}
+     ],
+     note:'1日目は2時間ごと休憩を優先。燃料は250km以内を目安に、各SA到着ごとに残量確認。',noteType:'info'
+},
+    {id:'day2',num:'DAY 02',title:'祖谷 → にこ淵 → UFOライン → カルスト泊',date:'5月4日（月）絶景メイン日',cls:'d2',
+     stops:[
+       {id:'s2a',time:'05:30',name:'起床・出発準備',note:'06:30 宿 出発',emoji:'',type:'wn',mapQ:''},
+       {id:'s2b',time:'08:15',name:'ひの字渓谷展望所',note:'朝のうちに写真回収。30分程度。',emoji:'📸',type:'hl',mapQ:'ひの字渓谷展望所 三好市'},
+       {id:'s2c',time:'11:15',name:'にこ淵',note:'駐車・往復・写真込み45分。GWは混雑しやすい。',emoji:'💧',type:'hl',mapQ:'にこ淵 仁淀川町 高知'},
+       {id:'s2d',time:'12:30',name:'中津渓谷県立自然公園',note:'昼食＋軽い散策。体力と混雑で距離を調整。',emoji:'🌿',type:'hl',mapQ:'中津渓谷 仁淀川町'},
+       {id:'s2e',time:'17:00',name:'UFOライン（瓶ヶ森線）',note:'夕方の光で流しながら景色回収。天候悪ければ安全優先で短縮。',emoji:'🛸',type:'hl',mapQ:'UFOライン 瓶ヶ森林道 いの町'},
+       {id:'s2f',time:'18:30',name:'姫鶴平キャンプ場 到着・設営',note:'夕食後は星空タイム。22時就寝目安。',emoji:'⛺',type:'sl',mapQ:'姫鶴平キャンプ場 四国カルスト'}
+     ],
+     note:'混雑で押したら → にこ淵は写真のみ → 中津渓谷は入口周辺のみ → UFOラインは景色の良い区間を優先',noteType:'warn'},
+    {id:'day3',num:'DAY 03',title:'カルスト朝 → 四万十 → 今治キャンプ',date:'5月5日（火）長距離移動日',cls:'d3',
+     stops:[
+       {id:'s3a',time:'05:30',name:'四国カルスト 朝景色',note:'朝焼け・草原・展望をゆっくり回収。07:00まで写真タイム。',emoji:'🌄',type:'hl',mapQ:'四国カルスト 天狗高原 姫鶴平'},
+       {id:'s3b',time:'08:00',name:'朝食・撤収 → 出発',note:'四万十川方面へ。途中休憩1回。',emoji:'',type:'',mapQ:''},
+       {id:'s3c',time:'11:00',name:'四万十川 岩間沈下橋',note:'「橋＋川＋バイク」の写真を狙う。1か所に絞る。',emoji:'📸',type:'hl',mapQ:'岩間沈下橋 四万十市'},
+       {id:'s3d',time:'12:00',name:'昼食',note:'四万十周辺で。',emoji:'🍽️',type:'',mapQ:''},
+       {id:'s3e',time:'13:00',name:'今治方面へ移動（約4.5h）',note:'眠気対策で休憩2回前提。途中で給油も。',emoji:'',type:'wn',mapQ:''},
+       {id:'s3f',time:'17:30',name:'大角海浜公園くじら広場キャンプ場',note:'設営・夕食・自由時間。22時就寝目安。',emoji:'⛺',type:'sl',mapQ:'大角海浜公園くじら広場キャンプ場 今治'}
+     ],
+     note:'調整ルール：カルストで押したら沈下橋の滞在を短縮。しまなみ海道は4日目朝の回収で十分。',noteType:'info'},
+    {
+id:'day4',num:'DAY 04',title:'しまなみ海道 → SA休憩しながら和光へ帰着',date:'5月6日（水）帰宅優先',cls:'d4',
+     stops:[
+       {id:'s4a',time:'06:00',name:'起床・朝食・撤収',note:'07:00 キャンプ場 出発。今治市内で満タン推奨。',emoji:'',type:'wn',mapQ:''},
+       {id:'s4b',time:'07:30',name:'しまなみ海道',note:'朝の空いている時間帯に景色を回収。',emoji:'🌉',type:'hl',mapQ:'しまなみ海道 来島海峡大橋'},
+       {id:'s4c',time:'11:00',name:'宝塚北SA',note:'休憩①。セルフ給油候補。ここから先は2時間おきにテンポよく休む。',emoji:'⛽',type:'',mapQ:'宝塚北サービスエリア 上り'},
+       {id:'s4d',time:'13:00',name:'刈谷PA',note:'休憩②。セルフ給油候補。昼食もここで可。',emoji:'⛽',type:'',mapQ:'刈谷パーキングエリア 上り'},
+       {id:'s4e',time:'15:00',name:'浜松SA',note:'休憩③。セルフ給油候補。眠気が出やすい時間帯。',emoji:'⛽',type:'',mapQ:'浜松サービスエリア 上り'},
+       {id:'s4f',time:'17:00',name:'足柄SA',note:'休憩④。セルフ給油候補。最後の長め休憩に。',emoji:'⛽',type:'',mapQ:'足柄サービスエリア 上り'},
+       {id:'s4g',time:'19:00',name:'海老名SA',note:'休憩⑤。セルフ給油候補。首都圏突入前の最終調整。',emoji:'⛽',type:'',mapQ:'海老名サービスエリア 上り'},
+       {id:'s4h',time:'20:30',name:'',note:'',emoji:'🏠',type:'sl',mapQ:'',personal:true}
+     ],
+     note:'最終日は無理に巻かず、2時間ごと休憩固定で帰る。疲れたら休憩間隔を1時間半に短縮。',noteType:'info'
+}
+  ]
+};
+
+const PACK_DEF = [
+  {id:'ps_min',title:'最低限これだけ',badge:'',items:[
+    {id:'m0',name:'スマホ',sub:'地図・連絡・予約確認用。',tag:'must'},
+    {id:'m1',name:'財布・現金・カード',sub:'山間部やキャンプ場で現金が必要な場面あり。',tag:'must'},
+    {id:'m2',name:'免許証・ETCカード',sub:'出発前に必ず確認。',tag:'must'},
+    {id:'m3',name:'充電ケーブル・モバイルバッテリー',sub:'ナビ使用で電池消耗が大きい。',tag:'must'},
+    {id:'m4',name:'レインウェア',sub:'四国山間部は急な雨に備える。',tag:'must'},
+    {id:'m5',name:'防寒着1枚',sub:'カルスト夜間と朝が冷える。',tag:'must'},
+    {id:'m6',name:'着替え・下着・靴下',sub:'最低1日分は防水バッグへ。',tag:'must'},
+    {id:'m7',name:'タオル・歯ブラシ',sub:'宿泊とキャンプの両方で使う。',tag:'must'}
+  ]},
+
+  {id:'ps0',title:'バイク装備',badge:'buy',items:[
+    {id:'a0',name:'防水シートバッグ（40〜60L）',sub:'TANAXやHenlyBeginsが定番。拡張機能付き推奨。',tag:'must',amazonQ:'TANAX キャンピングシートバッグ 防水'},
+    {id:'a1',name:'スマホホルダー（防振対応）',sub:'Quad Lockが定番。山道の振動で落ちないものを。',tag:'must',amazonQ:'バイク スマホホルダー 防振 クアッドロック'},
+    {id:'a2',name:'バイク用USB電源（2口）',sub:'4日間ナビ使うとスマホ電池がもたない。',tag:'must',amazonQ:'バイク USB電源 2口 防水'},
+    {id:'a3',name:'バイク用レインウェア（上下）',sub:'GWの四国山間部は急雨あり。',tag:'must',amazonQ:'バイク レインウェア 上下 コンパクト'},
+    {id:'a4',name:'バンジーコード・荷物固定ベルト',sub:'チェア・寝袋をバッグ外側に固定する用。',tag:'must',amazonQ:'バンジーコード 荷物固定 バイク'},
+    {id:'a5',name:'フレームスライダー / エンジンガード',sub:'立ちゴケ対策。MT-10SP対応品を選ぶ。',tag:'must',amazonQ:'MT-10 フレームスライダー エンジンガード'},
+    {id:'a6',name:'バーエンドスライダー',sub:'右グリップエンド傷あり。22.2mm対応。',tag:'must',amazonQ:'バーエンドスライダー 汎用 22mm'},
+    {id:'a7',name:'チューブレスパンク修理キット',sub:'山間部でのパンク応急用。',tag:'opt',amazonQ:'チューブレス パンク修理キット バイク'},
+    {id:'a8',name:'バイク用耳栓',sub:'高速巡航で疲労が全然違う。',tag:'opt',amazonQ:'バイク 耳栓 ライダー'}
+  ]},
+  {id:'ps1',title:'バイク装備',badge:'have',items:[
+    {id:'b0',name:'ヘルメット',sub:'',tag:'have'},
+    {id:'b1',name:'グローブ（防寒 + 薄手）',sub:'',tag:'have'},
+    {id:'b2',name:'ライディングジャケット',sub:'',tag:'have'}
+  ]},
+  {id:'ps2',title:'キャンプ装備',badge:'buy',items:[
+    {id:'c0',name:'テント（1〜2人用 軽量）',sub:'Naturehike CloudUp2（〜¥15,000）かモンベル クロスドーム1（〜¥30,000）。',tag:'must',amazonQ:'Naturehike CloudUp 2 テント 軽量'},
+    {id:'c1',name:'寝袋（快適5°C以下対応）',sub:'姫鶴平は夜3〜10°C。モンベル ダウンハガー650 #3が定番。',tag:'must',amazonQ:'モンベル ダウンハガー 650 3番 寝袋'},
+    {id:'c2',name:'圧縮スタッフサック（防水）',sub:'寝袋・着替えを圧縮して積載量を節約。',tag:'must',amazonQ:'圧縮スタッフサック 防水 寝袋'},
+    {id:'c3',name:'充電式コンパクトランタン',sub:'モバイルバッテリー兼用タイプだと便利。',tag:'must',amazonQ:'ランタン 充電式 コンパクト キャンプ'},
+    {id:'c4',name:'SOTOコンロ用 ガス缶（250g×2本）',sub:'3日分の朝食・夕食用。',tag:'must',amazonQ:'SOTO ガス缶 250g ST-760'}
+  ]},
+  {id:'ps3',title:'キャンプ装備',badge:'have',items:[
+    {id:'d0',name:'ヘリノックス チェア',sub:'シートバッグ外側にバンジーで固定。',tag:'have'},
+    {id:'d1',name:'小さいテーブル',sub:'',tag:'have'},
+    {id:'d2',name:'ロゴス 調理器具セット',sub:'',tag:'have'},
+    {id:'d3',name:'スノーピーク チタンマグ',sub:'',tag:'have'},
+    {id:'d4',name:'SOTOコンロ',sub:'',tag:'have'}
+  ]},
+  {id:'ps4',title:'衣類・身の回り',badge:'',items:[
+    {id:'e0',name:'防寒インナー（薄手）',sub:'姫鶴平の夜は3〜10°C。',tag:'must',amazonQ:'防寒インナー 薄手 コンパクト'},
+    {id:'e1',name:'着替え 上下 × 3セット',sub:'4日間で3セット。1泊目の宿で洗濯できる。',tag:''},
+    {id:'e2',name:'靴下・下着（4日分）',sub:'',tag:''},
+    {id:'e3',name:'薄手のフリース or パーカー',sub:'カルスト夜・朝の防寒に。',tag:''},
+    {id:'e4',name:'サンダル or クロックス',sub:'キャンプ場でのリラックス用。',tag:''},
+    {id:'e5',name:'速乾タオル × 2枚',sub:'',tag:''}
+  ]},
+  {id:'ps5',title:'美容・スキンケア',badge:'',items:[
+    {id:'f0',name:'トラベルボトルセット（50ml×4本）',sub:'化粧水・乳液などを詰め替え。',tag:'must',amazonQ:'トラベルボトル 詰め替え 50ml セット'},
+    {id:'f1',name:'化粧水（50ml詰め替え）',sub:'',tag:''},
+    {id:'f2',name:'オールインワンジェル（乳液兼用）',sub:'',tag:''},
+    {id:'f3',name:'日焼け止め（SPF50+）',sub:'顔・首・手首・足首。毎朝塗り直し。',tag:'must',amazonQ:'日焼け止め SPF50 ウォータープルーフ'},
+    {id:'f4',name:'UVリップクリーム',sub:'',tag:''},
+    {id:'f5',name:'シートマスク（1〜2枚）',sub:'宿の夜・キャンプ風呂後に。',tag:''},
+    {id:'f6',name:'洗顔料（少量詰め替え）',sub:'',tag:''}
+  ]},
+  {id:'ps6',title:'その他・小物',badge:'',items:[
+    {id:'g0',name:'モバイルバッテリー（10,000mAh以上）',sub:'',tag:'must'},
+    {id:'g1',name:'充電ケーブル類（全機器分）',sub:'',tag:''},
+    {id:'g2',name:'六角レンチセット（携帯工具）',sub:'',tag:''},
+    {id:'g3',name:'救急セット（絆創膏・痛み止め）',sub:'',tag:''},
+    {id:'g4',name:'現金（山間部はカード不可の店あり）',sub:'',tag:''},
+    {id:'g5',name:'ゴミ袋（大・小）',sub:'',tag:''},
+    {id:'g6',name:'歯ブラシ・歯磨き粉（トラベルサイズ）',sub:'',tag:''},
+    {id:'g7',name:'免許証・任意保険証書',sub:'',tag:'must'},
+    {id:'g8',name:'ETCカード確認・残高チェック',sub:'',tag:'must'}
+  ]}
+];
+
+const SPOTS = [
+  {name:'うどんバカ一代',day:'1日目 昼',mapQ:'うどんバカ一代 高松市'},
+  {name:'ひの字渓谷展望所',day:'2日目 朝',mapQ:'ひの字渓谷展望所 三好市'},
+  {name:'にこ淵',day:'2日目 昼前',mapQ:'にこ淵 仁淀川町 高知'},
+  {name:'中津渓谷県立自然公園',day:'2日目 昼',mapQ:'中津渓谷 仁淀川町'},
+  {name:'UFOライン（瓶ヶ森線）',day:'2日目 夕方',mapQ:'UFOライン 瓶ヶ森林道 いの町'},
+  {name:'四国カルスト',day:'2泊目夜 & 3日目朝',mapQ:'四国カルスト 姫鶴平'},
+  {name:'四万十川 沈下橋',day:'3日目 昼前',mapQ:'岩間沈下橋 四万十市'},
+  {name:'しまなみ海道',day:'4日目 朝',mapQ:'しまなみ海道 来島海峡大橋'}
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let me = null;
+let _sched = null;   // shared schedule
+let _packing = {};   // per user packing: {who: [sections]}
+let _notes = {};     // per day notes
+let _dep = {};       // per user departure
+let _checks = {};    // per user checks: {who: {itemId: bool}}
+
+// Edit context
+let _editDayId = null, _editStopId = null, _editItemId = null, _editSecId = null;
+let _depLat = null, _depLng = null;
+
+// ============================================================
+// STORAGE (localStorage with fallback prefix)
+// ============================================================
+const SK = {
+  sched: 'sk26_sched',
+  dep: w => 'sk26_dep_'+w,
+  pack: w => 'sk26_pack_'+w,
+  notes: d => 'sk26_notes_'+d,
+  checks: w => 'sk26_chk_'+w,
+  user: 'sk26_user'
+};
+function ls(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function ss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+function loadAll(){
+  _sched = ls(SK.sched) || JSON.parse(JSON.stringify(SCHED_DEF));
+  MEM.forEach(w=>{
+    _dep[w] = ls(SK.dep(w)) || JSON.parse(JSON.stringify(DEP_DEF[w]));
+    _packing[w] = ls(SK.pack(w)) || JSON.parse(JSON.stringify(PACK_DEF));
+    _checks[w] = ls(SK.checks(w)) || {};
+  });
+  ['day1','day2','day3','day4'].forEach(d=>{_notes[d]=ls(SK.notes(d))||[];});
+}
+
+function saveSched(){ss(SK.sched,_sched);}
+function saveDep2(w){ss(SK.dep(w),_dep[w]);}
+function savePack(w){ss(SK.pack(w),_packing[w]);}
+function saveNotes(d){ss(SK.notes(d),_notes[d]);}
+function saveChecks(w){ss(SK.checks(w),_checks[w]);}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function uid(){return Date.now()+'_'+Math.random().toString(36).slice(2,6);}
+function mapsUrl(q){return 'https://maps.google.com/?q='+encodeURIComponent(q);}
+function amazonUrl(q){return 'https://www.amazon.co.jp/s?k='+encodeURIComponent(q);}
+
+function haversine(lat1,lng1,lat2,lng2){
+  const R=6371,dLat=(lat2-lat1)*Math.PI/180,dLng=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function calcDepTime(lat,lng){
+  const dist=haversine(lat,lng,TAKAMATSU.lat,TAKAMATSU.lng);
+  const roadKm=dist*1.35;
+  const travelMin=Math.round(roadKm/80*60)+30; // 80km/h avg + 30min buffer
+  const target=10*60+30; // 10:30 target arrival at Takamatsu
+  const depMin=target-travelMin;
+  const h=Math.floor(depMin/60)%24, m=depMin%60;
+  const timeStr=String(h).padStart(2,'0')+':'+String(m<0?0:m).padStart(2,'0');
+  return {timeStr, travelMin, roadKm:Math.round(roadKm)};
+}
+function timeToMin(t){const[h,m]=(t||'00:00').split(':').map(Number);return h*60+m;}
+function minToTime(m){const h=Math.floor(m/60)%24,mn=m%60;return String(h<0?0:h).padStart(2,'0')+':'+String(mn<0?0:mn).padStart(2,'0');}
+
+function closeModal(id){document.getElementById(id).classList.add('off');}
+function showTab(ev,id){
+  document.querySelectorAll('.tcon').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('tab-'+id).classList.add('on');
+  ev.currentTarget.classList.add('on');
+}
+
+// ============================================================
+// USER
+// ============================================================
+function setUser(who){
+  me=who; ss(SK.user,who);
+  document.getElementById('whoModal').classList.add('off');
+  document.getElementById('unlabel').textContent=who+' として見ています';
+  document.getElementById('udot').style.background=COL[who];
+  MEM.forEach(m=>{
+    const p=document.getElementById('pill-'+m);
+    p.querySelector('.you-badge')?.remove();
+    if(m===who){const b=document.createElement('span');b.className='you-badge';b.textContent='YOU';p.appendChild(b);}
+  });
+  renderAll();
+}
+
+// ============================================================
+// DEPARTURE
+// ============================================================
+function openDepModal(){
+  if(!me){document.getElementById('whoModal').classList.remove('off');return;}
+  const dep=_dep[me];
+  document.getElementById('depModalSub').textContent=me+' の出発地と出発時刻を設定';
+  document.getElementById('depSearch').value='';
+  document.getElementById('depLocName').value=dep.loc||'';
+  document.getElementById('depTime').value=dep.time||'05:00';
+  document.getElementById('depResults').innerHTML='';
+  document.getElementById('depTimeEst').style.display='none';
+  _depLat=dep.lat||null; _depLng=dep.lng||null;
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('depModal').classList.remove('off');
+}
+
+async function searchDep(){
+  const q=document.getElementById('depSearch').value.trim();
+  if(!q) return;
+  const el=document.getElementById('depResults');
+  el.innerHTML='<div style="font-size:12px;color:var(--mt)"><span class="spin">⏳</span> 検索中...</div>';
+  try{
+    const res=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=6&accept-language=ja&countrycodes=jp`);
+    const data=await res.json();
+    if(!data.length){el.innerHTML='<div style="font-size:12px;color:var(--mt)">候補が見つかりませんでした</div>';return;}
+    el.innerHTML='';
+    data.forEach(r=>{
+      const div=document.createElement('div');
+      div.className='search-result-item';
+      const name=r.display_name.split(',')[0];
+      const addr=r.display_name.split(',').slice(1,3).join(',').trim();
+      div.innerHTML=`<div class="rname">${esc(name)}</div><div class="raddr">${esc(addr)}</div>`;
+      div.onclick=()=>{
+        el.querySelectorAll('.search-result-item').forEach(x=>x.classList.remove('sel'));
+        div.classList.add('sel');
+        _depLat=parseFloat(r.lat); _depLng=parseFloat(r.lon);
+        document.getElementById('depLocName').value=name;
+        // auto-calc time
+        const {timeStr,travelMin,roadKm}=calcDepTime(_depLat,_depLng);
+        document.getElementById('depTime').value=timeStr;
+        const hrs=Math.floor(travelMin/60),mins=travelMin%60;
+        const est=document.getElementById('depTimeEst');
+        est.style.display='block';
+        est.innerHTML=`📍 <strong>${esc(name)}</strong> → 高松まで 約 <span class="te-val">${roadKm}km / ${hrs}時間${mins}分</span><br>🕐 高松10:30着を目標に <span class="te-val">${timeStr}</span> 出発が目安`;
+      };
+      el.appendChild(div);
+    });
+  }catch(e){el.innerHTML='<div style="font-size:12px;color:var(--rd)">検索に失敗しました。後でお試しください。</div>';}
+}
+
+function quickDep(loc,lat,lng){
+  _depLat=lat; _depLng=lng;
+  document.getElementById('depLocName').value=loc;
+  const{timeStr,travelMin,roadKm}=calcDepTime(lat,lng);
+  document.getElementById('depTime').value=timeStr;
+  const hrs=Math.floor(travelMin/60),mins=travelMin%60;
+  const est=document.getElementById('depTimeEst');
+  est.style.display='block';
+  est.innerHTML=`📍 <strong>${esc(loc)}</strong> → 高松まで 約 <span class="te-val">${roadKm}km / ${hrs}時間${mins}分</span><br>🕐 高松10:30着を目標に <span class="te-val">${timeStr}</span> 出発が目安`;
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('on'));
+  event.currentTarget.classList.add('on');
+  document.getElementById('depResults').innerHTML='';
+}
+
+function saveDep(){
+  if(!me) return;
+  const loc=document.getElementById('depLocName').value.trim()||_dep[me].loc;
+  const time=document.getElementById('depTime').value||_dep[me].time;
+  _dep[me]={loc,lat:_depLat||_dep[me].lat,lng:_depLng||_dep[me].lng,time};
+  saveDep2(me);
+  closeModal('depModal');
+  renderDepCard();
+  renderDays();
+}
+
+function renderDepCard(){
+  const el=document.getElementById('depRows');
+  if(!me){el.innerHTML='<div style="font-size:12px;color:var(--mt)">名前を選ぶと表示されます</div>';return;}
+  const dep=_dep[me];
+  const depMin=timeToMin(dep.time);
+  const{travelMin,roadKm}=calcDepTime(dep.lat||DEP_DEF[me].lat,dep.lng||DEP_DEF[me].lng);
+  const arrMin=depMin+travelMin;
+  const retKm=Math.round(roadKm);
+  const retH=Math.floor(travelMin/60),retM=travelMin%60;
+  el.innerHTML=`
+    <div class="dep-row"><div class="dot2" style="background:var(--wm)"></div><span class="time">${dep.time}</span><span>📍 ${esc(dep.loc)} 出発</span></div>
+    <div class="dep-row"><div class="dot2" style="background:var(--bd)"></div><span class="time">${minToTime(depMin+Math.round(travelMin*0.4))}</span><span>休憩① (SA)</span></div>
+    <div class="dep-row"><div class="dot2" style="background:var(--bd)"></div><span class="time">${minToTime(depMin+Math.round(travelMin*0.75))}</span><span>休憩② (明石海峡手前)</span></div>
+    <div class="dep-row"><div class="dot2" style="background:var(--ac)"></div><span class="time">${minToTime(arrMin)}</span><span>🍜 高松着 → うどんバカ一代</span></div>
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);font-size:11px;color:var(--mt)">帰路（4日目）: 尾道→${esc(dep.loc)} 約${retKm}km / ${retH}時間${retM}分 → 帰着 ${minToTime(9*60+30+travelMin)}</div>`;
+}
+
+// ============================================================
+// SPOTS LIST
+// ============================================================
+function renderSpots(){
+  const el=document.getElementById('spotsList');
+  el.innerHTML=SPOTS.map((s,i)=>
+    `<div class="spot-row"><div class="spot-num">${i+1}</div><div class="spot-name">${esc(s.name)}</div><div class="spot-day">${esc(s.day)}</div><a class="map-link" href="${mapsUrl(s.mapQ)}" target="_blank">🗺️</a></div>`
+  ).join('');
+}
+
+// ============================================================
+// SCHEDULE RENDER
+// ============================================================
+function buildRouteUrl(day){
+  const stops=day.stops.filter(s=>s.mapQ&&!s.personal);
+  if(!stops.length) return '';
+  const parts=stops.map(s=>encodeURIComponent(s.mapQ));
+  return 'https://www.google.com/maps/dir/'+parts.join('/');
+}
+
+function renderDays(){
+  const container=document.getElementById('daysContainer');
+  container.innerHTML='';
+  const dep=me?_dep[me]:null;
+  const depMin=dep?timeToMin(dep.time):5*60;
+  const {travelMin}=dep?calcDepTime(dep.lat||DEP_DEF[me||'かせ'].lat,dep.lng||DEP_DEF[me||'かせ'].lng):{travelMin:330};
+
+  _sched.days.forEach(day=>{
+    const dc=document.createElement('div');
+    dc.className='dc '+day.cls;
+    dc.id=day.id;
+    if(day.id==='day1') dc.classList.add('open');
+
+    // build stops html
+    let stopsHtml='';
+    day.stops.forEach(stop=>{
+      if(stop.personal){
+        // dynamic personal stop
+        if(day.id==='day1'){
+          // departure stop
+          if(!dep) return;
+          stopsHtml+=`<div class="tli wn"><div class="tld"></div><div class="tlc"><div class="tlt">${dep.time}</div><div class="tlm">${esc(dep.loc)} 出発</div><div class="tls">GW渋滞を避けるため早出。朝食はSAで軽く。</div></div></div>`;
+        } else if(day.id==='day4'){
+          // arrival stop
+          if(!dep) return;
+          const arrMin2=9*60+30+travelMin;
+          stopsHtml+=`<div class="tli sl"><div class="tld"></div><div class="tlc"><div class="tlt">${minToTime(arrMin2)}</div><div class="tlm">🏠 ${esc(dep.loc)} 着（予定）</div><div class="tls">GW渋滞次第で前後あり。安全第一で。</div></div></div>`;
+        }
+        return;
+      }
+      // dynamic times for day1
+      let dispTime=stop.time;
+      if(day.id==='day1'&&dep){
+        const tm=timeToMin(dep.time)+travelMin;
+        if(stop.id==='s1b') dispTime=minToTime(depMin+Math.round(travelMin*0.4));
+        else if(stop.id==='s1c') dispTime=minToTime(depMin+Math.round(travelMin*0.75));
+        else if(stop.id==='s1d') dispTime=minToTime(tm);
+        else if(stop.id==='s1e') dispTime=minToTime(tm+60);
+        else if(stop.id==='s1f') dispTime=minToTime(tm+150);
+      }
+      const mapBtn=stop.mapQ?`<a class="tlmap" href="${mapsUrl(stop.mapQ)}" target="_blank">🗺️ Map</a>`:'';
+      const emojiStr=stop.emoji?`${stop.emoji} `:'';
+      stopsHtml+=`
+        <div class="tli ${stop.type||''}">
+          <div class="tld"></div>
+          <div class="tlc">
+            <div class="tlt">${esc(dispTime)}</div>
+            <div class="tlm">${esc(emojiStr+stop.name)}</div>
+            ${stop.note?`<div class="tls">${esc(stop.note)}</div>`:''}
+            <div class="tl-actions">
+              ${mapBtn}
+              <button class="edit-stop-btn" onclick="openStopModal('${day.id}','${stop.id}')">✏️ 編集</button>
+            </div>
+          </div>
+        </div>`;
+    });
+
+    // route url
+    let routeUrl='';
+    if(dep && day.id==='day1') routeUrl=`https://www.google.com/maps/dir/${encodeURIComponent(dep.loc)}/${encodeURIComponent('高松市')}/${encodeURIComponent('三豊市詫間町')}`;
+    else if(dep && day.id==='day4') routeUrl=`https://www.google.com/maps/dir/${encodeURIComponent('大角海浜公園 今治')}/${encodeURIComponent('しまなみ海道')}/${encodeURIComponent('尾道市')}/${encodeURIComponent(dep.loc)}`;
+    else routeUrl=buildRouteUrl(day);
+
+    const noteHtml=day.note?`<div class="${day.noteType==='warn'?'alert-note':'dnote'}">${day.noteType==='warn'?'⚠️ ':''}<strong>${day.noteType==='info'?'目的・調整：':''}</strong>${esc(day.note)}</div>`:'';
+
+    // notes section
+    const notes=_notes[day.id]||[];
+    const notesHtml=notes.map(n=>{
+      const canDel=me&&me===n.who;
+      return `<div class="nrow"><span class="nwho" data-who="${n.who}">${esc(n.who)}</span><span class="ntxt">${esc(n.text)}</span>${canDel?`<button class="ndel" onclick="deleteNote('${day.id}',${n.id})">✕</button>`:''}</div>`;
+    }).join('');
+
+    dc.innerHTML=`
+      <div class="dh" onclick="toggleDay('${day.id}')">
+        <div class="dm">
+          <span class="dnum">${day.num}</span>
+          <div class="dtitle">${esc(day.title)}</div>
+          <div class="ddate">${esc(day.date)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px">
+          <button class="edit-stop-btn" onclick="event.stopPropagation();openDayModal('${day.id}')">✏️</button>
+          <div class="chev">▾</div>
+        </div>
+      </div>
+      <div class="abar"></div>
+      <div class="db">
+        ${routeUrl?`<a class="route-btn" href="${routeUrl}" target="_blank">🗺️ この日のルートをMapで見る</a>`:''}
+        <div class="tl">${stopsHtml}</div>
+        <button class="add-stop-btn" onclick="openNewStop('${day.id}')">＋ スポットを追加</button>
+        ${noteHtml}
+        <div class="nsec">
+          <div class="nlbl">✏️ みんなのメモ</div>
+          <div class="nlist">${notesHtml}</div>
+          <div class="ninrow">
+            <input class="nin" id="ni-${day.id}" placeholder="メモを追加…" onkeydown="if(event.key==='Enter')addNote('${day.id}')">
+            <button class="nadd" onclick="addNote('${day.id}')">追加</button>
+          </div>
+        </div>
+      </div>`;
+    container.appendChild(dc);
+  });
+}
+
+function toggleDay(id){document.getElementById(id).classList.toggle('open');}
+
+// ============================================================
+// STOP EDITING
+// ============================================================
+function openStopModal(dayId,stopId){
+  const day=_sched.days.find(d=>d.id===dayId);
+  const stop=day.stops.find(s=>s.id===stopId);
+  _editDayId=dayId; _editStopId=stopId;
+  document.getElementById('stopModalTitle').textContent='スポットを編集';
+  document.getElementById('sTime').value=stop.time||'';
+  document.getElementById('sEmoji').value=stop.emoji||'';
+  document.getElementById('sName').value=stop.name||'';
+  document.getElementById('sNote').value=stop.note||'';
+  document.getElementById('sMapQ').value=stop.mapQ||'';
+  document.getElementById('sType').value=stop.type||'';
+  document.getElementById('stopDelBtn').style.display='';
+  document.getElementById('stopModal').classList.remove('off');
+}
+
+function openNewStop(dayId){
+  _editDayId=dayId; _editStopId=null;
+  document.getElementById('stopModalTitle').textContent='スポットを追加';
+  document.getElementById('sTime').value='';
+  document.getElementById('sEmoji').value='';
+  document.getElementById('sName').value='';
+  document.getElementById('sNote').value='';
+  document.getElementById('sMapQ').value='';
+  document.getElementById('sType').value='';
+  document.getElementById('stopDelBtn').style.display='none';
+  document.getElementById('stopModal').classList.remove('off');
+}
+
+function saveStop(){
+  const day=_sched.days.find(d=>d.id===_editDayId);
+  const data={
+    time:document.getElementById('sTime').value,
+    emoji:document.getElementById('sEmoji').value.trim(),
+    name:document.getElementById('sName').value.trim(),
+    note:document.getElementById('sNote').value.trim(),
+    mapQ:document.getElementById('sMapQ').value.trim(),
+    type:document.getElementById('sType').value
+  };
+  if(!data.name){alert('名前を入力してください');return;}
+  if(_editStopId){
+    const stop=day.stops.find(s=>s.id===_editStopId);
+    Object.assign(stop,data);
+  } else {
+    day.stops.push({id:'s_'+uid(),...data});
+  }
+  saveSched(); closeModal('stopModal'); renderDays();
+}
+
+function deleteStop(){
+  const day=_sched.days.find(d=>d.id===_editDayId);
+  day.stops=day.stops.filter(s=>s.id!==_editStopId);
+  saveSched(); closeModal('stopModal'); renderDays();
+}
+
+// ============================================================
+// DAY TITLE EDITING
+// ============================================================
+function openDayModal(dayId){
+  const day=_sched.days.find(d=>d.id===dayId);
+  _editDayId=dayId;
+  document.getElementById('dayTitle').value=day.title;
+  document.getElementById('dayDate').value=day.date;
+  document.getElementById('dayNote').value=day.note||'';
+  document.getElementById('dayNoteType').value=day.noteType||'info';
+  document.getElementById('dayModal').classList.remove('off');
+}
+
+function saveDay(){
+  const day=_sched.days.find(d=>d.id===_editDayId);
+  day.title=document.getElementById('dayTitle').value.trim()||day.title;
+  day.date=document.getElementById('dayDate').value.trim()||day.date;
+  day.note=document.getElementById('dayNote').value.trim();
+  day.noteType=document.getElementById('dayNoteType').value;
+  saveSched(); closeModal('dayModal'); renderDays();
+}
+
+// ============================================================
+// NOTES
+// ============================================================
+function addNote(dayId){
+  if(!me){document.getElementById('whoModal').classList.remove('off');return;}
+  const inp=document.getElementById('ni-'+dayId);
+  const txt=inp.value.trim();
+  if(!txt) return;
+  _notes[dayId].push({who:me,text:txt,id:Date.now()});
+  saveNotes(dayId); inp.value=''; renderDays();
+}
+function deleteNote(dayId,noteId){
+  _notes[dayId]=_notes[dayId].filter(n=>n.id!==noteId);
+  saveNotes(dayId); renderDays();
+}
+
+// ============================================================
+// PACKING RENDER
+// ============================================================
+function renderPack(){
+  const who=me||MEM[0];
+  const secs=_packing[who];
+  const checks=_checks[who]||{};
+  const container=document.getElementById('packContainer');
+  container.innerHTML='';
+
+  secs.forEach((sec,si)=>{
+    if(si>0){const div=document.createElement('div');div.className='sdiv';container.appendChild(div);}
+    const secEl=document.createElement('div');
+    secEl.className='sec';
+    secEl.id='sec_'+si;
+
+    const badgeHtml=sec.badge?`<span class="sbadge ${sec.badge==='buy'?'sb-buy':'sb-have'}">${sec.badge==='buy'?'要購入':'持ってる'}</span>`:'';
+    const checkedCount=sec.items.filter(it=>checks[it.id]).length;
+
+    let itemsHtml=sec.items.map(it=>{
+      const isChecked=!!checks[it.id];
+      const tagMap={must:'<span class="tag tm">必須</span>',opt:'<span class="tag to">あると安心</span>',have:'<span class="tag th">持参</span>','':``,undefined:''};
+      const tagHtml=tagMap[it.tag||'']||'';
+      const dotsHtml=MEM.map(w=>{
+        const wChecked=!!(_checks[w]||{})[it.id];
+        const abbr=w==='かせ'?'か':w==='けーだい'?'け':'ゆ';
+        return `<div class="cd ${wChecked?'on':''}" data-who="${w}">${abbr}</div>`;
+      }).join('');
+      const linksHtml=it.amazonQ?`<div class="ilinks"><a class="blink" href="${amazonUrl(it.amazonQ)}" target="_blank">🛒 Amazon</a></div>`:'';
+      return `
+        <div class="item ${isChecked?'ck':''}" id="item_${it.id}">
+          <div class="cbox" onclick="toggleCheck('${it.id}')"><span class="cmark">✓</span></div>
+          <div class="ibody">
+            <div class="itop"><span class="iname">${esc(it.name)}</span>${tagHtml}<button class="edit-stop-btn" onclick="openItemModal(${si},'${it.id}')">✏️</button></div>
+            ${it.sub?`<div class="isub">${esc(it.sub)}</div>`:''}
+            ${linksHtml}
+            <div class="cdots">${dotsHtml}</div>
+          </div>
+        </div>`;
+    }).join('');
+
+    secEl.innerHTML=`
+      <div class="seh" onclick="toggleSec(${si})">
+        <div class="sel2"><span>${sec.badge==='buy'?'🛒':'✅'} </span><span class="stitle">${esc(sec.title)}</span>${badgeHtml}</div>
+        <div class="ser2"><span class="scnt">${checkedCount}/${sec.items.length}</span><span class="chev">▾</span></div>
+      </div>
+      <div class="sitems">${itemsHtml}<button class="add-item-btn" onclick="openNewItem(${si})">＋ アイテムを追加</button></div>`;
+    container.appendChild(secEl);
+  });
+  // Add section button
+  const addSecBtn=document.createElement('button');
+  addSecBtn.className='add-stop-btn';
+  addSecBtn.style='margin:16px;width:calc(100% - 32px)';
+  addSecBtn.innerHTML='＋ 新しいカテゴリを追加';
+  addSecBtn.onclick=addSection;
+  container.appendChild(addSecBtn);
+
+  refreshProgress();
+}
+
+function toggleSec(si){
+  const el=document.getElementById('sec_'+si);
+  if(el) el.classList.toggle('coll');
+}
+
+function toggleCheck(itemId){
+  if(!me){document.getElementById('whoModal').classList.remove('off');return;}
+  if(!_checks[me]) _checks[me]={};
+  _checks[me][itemId]=!_checks[me][itemId];
+  saveChecks(me);
+  renderPack();
+}
+
+// ============================================================
+// ITEM EDITING
+// ============================================================
+function openItemModal(secIdx,itemId){
+  const who=me||MEM[0];
+  const sec=_packing[who][secIdx];
+  const item=sec.items.find(i=>i.id===itemId);
+  _editSecId=secIdx; _editItemId=itemId;
+  document.getElementById('itemModalTitle').textContent='アイテムを編集';
+  document.getElementById('iName').value=item.name||'';
+  document.getElementById('iSub').value=item.sub||'';
+  const status=item.tag==='have'?'have':(item.amazonQ?'buy':'buy');
+  document.getElementById('iStatus').value=status;
+  document.getElementById('iTag').value=item.tag==='have'?'must':item.tag||'must';
+  document.getElementById('iAmazonQ').value=item.amazonQ||'';
+  document.getElementById('itemDelBtn').style.display='';
+  document.getElementById('iAmazonField').style.display=status==='buy'?'':'none';
+  document.getElementById('iTagField').style.display=status==='have'?'none':'';
+  document.getElementById('itemModal').classList.remove('off');
+}
+
+function openNewItem(secIdx){
+  if(!me){document.getElementById('whoModal').classList.remove('off');return;}
+  _editSecId=secIdx; _editItemId=null;
+  document.getElementById('itemModalTitle').textContent='アイテムを追加';
+  document.getElementById('iName').value='';
+  document.getElementById('iSub').value='';
+  document.getElementById('iStatus').value='have';
+  document.getElementById('iTag').value='must';
+  document.getElementById('iAmazonQ').value='';
+  document.getElementById('itemDelBtn').style.display='none';
+  document.getElementById('iAmazonField').style.display='none';
+  document.getElementById('iTagField').style.display='none';
+  document.getElementById('itemModal').classList.remove('off');
+}
+
+function onStatusChange(){
+  const v=document.getElementById('iStatus').value;
+  document.getElementById('iAmazonField').style.display=v==='buy'?'':'none';
+  document.getElementById('iTagField').style.display=v==='have'?'none':'';
+}
+
+function saveItem(){
+  if(!me){alert('名前を選んでください');return;}
+  const name=document.getElementById('iName').value.trim();
+  if(!name){alert('名前を入力してください');return;}
+  const status=document.getElementById('iStatus').value;
+  const sub=document.getElementById('iSub').value.trim();
+  const tag=status==='have'?'have':document.getElementById('iTag').value;
+  const amazonQ=status==='buy'?document.getElementById('iAmazonQ').value.trim():'';
+  const item={name,sub,tag,amazonQ:amazonQ||''};
+
+  const secs=_packing[me];
+  if(_editItemId){
+    const sec=secs[_editSecId];
+    const idx=sec.items.findIndex(i=>i.id===_editItemId);
+    secs[_editSecId].items[idx]={...secs[_editSecId].items[idx],...item};
+  } else {
+    item.id='i_'+uid();
+    secs[_editSecId].items.push(item);
+  }
+  savePack(me); closeModal('itemModal'); renderPack();
+}
+
+function deleteItem(){
+  if(!me) return;
+  const secs=_packing[me];
+  secs[_editSecId].items=secs[_editSecId].items.filter(i=>i.id!==_editItemId);
+  savePack(me); closeModal('itemModal'); renderPack();
+}
+
+function addSection(){
+  if(!me){document.getElementById('whoModal').classList.remove('off');return;}
+  const title=prompt('新しいカテゴリ名を入力してください');
+  if(!title) return;
+  _packing[me].push({id:'ps_'+uid(),title:title.trim(),badge:'',items:[]});
+  savePack(me); renderPack();
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function refreshProgress(){
+  const who=me;
+  const allItems=document.querySelectorAll('#packContainer .item[id^="item_"]');
+  const total=allItems.length;
+  const myChk=who?_checks[who]||{}:{};
+  const done=Array.from(allItems).filter(el=>myChk[el.id.replace('item_','')]).length;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('pbar').style.width=pct+'%';
+  document.getElementById('pnum').textContent=done+'/'+total;
+  MEM.forEach(w=>{
+    const wchk=_checks[w]||{};
+    const wdone=Array.from(allItems).filter(el=>wchk[el.id.replace('item_','')]).length;
+    const wp=total?Math.round(wdone/total*100):0;
+    const b=document.getElementById('mb-'+w);
+    if(b) b.style.width=wp+'%';
+  });
+}
+
+// ============================================================
+// EXPORT / IMPORT
+// ============================================================
+function exportData(){
+  const data={
+    sched:_sched,
+    notes:_notes,
+    // personal data not exported (intentional - each user manages their own)
+  };
+  const json=JSON.stringify(data,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='shikoku_plan_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ============================================================
+// MAIN RENDER
+// ============================================================
+function renderAll(){
+  renderDepCard();
+  renderSpots();
+  renderDays();
+  renderPack();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded',()=>{
+  loadAll();
+  renderSpots();
+  renderDays();
+  renderPack();
+  const saved=ls(SK.user);
+  if(saved&&MEM.includes(saved)) setUser(saved);
+});
+</script>
+</body>
+</html>
